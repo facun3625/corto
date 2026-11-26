@@ -32,6 +32,7 @@ async function uploadImage(file: File): Promise<string | null> {
 
 function ImageField({ value, onChange, label: text }: { value: string; onChange: (url: string) => void; label: string }) {
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   return (
     <div>
       <label className={label}>{text}</label>
@@ -54,14 +55,17 @@ function ImageField({ value, onChange, label: text }: { value: string; onChange:
               e.target.value = "";
               if (!file) return;
               setBusy(true);
-              const url = await uploadImage(file);
+              setFailed(false);
+              const url = await uploadImage(file).catch(() => null);
               setBusy(false);
               if (url) onChange(url);
+              else setFailed(true);
             }}
           />
         </label>
         {value && <button type="button" onClick={() => onChange("")} className="cursor-pointer text-xs text-red-600 hover:underline">Quitar</button>}
       </div>
+      {failed && <p className="mt-1 text-xs text-red-600">No se pudo subir la imagen. Probá de nuevo o con otra (JPG, PNG o WebP).</p>}
     </div>
   );
 }
@@ -532,7 +536,7 @@ export function ThemeForm({ initial, isBase = false, categories = [] }: { initia
           Solo guardar
         </button>
         </>)}
-        {form.id && <a href={`/api/admin/themes/preview?id=${form.id}`} className="rounded-lg border border-black/10 px-4 py-2.5 text-sm font-medium text-brand-ink hover:bg-brand-soft">Vista previa en la tienda</a>}
+        {form.id && <a href={`/api/admin/themes/preview?id=${form.id}`} target="_blank" rel="noopener" title="Se abre en otra pestaña con lo último guardado" className="rounded-lg border border-black/10 px-4 py-2.5 text-sm font-medium text-brand-ink hover:bg-brand-soft">Vista previa en la tienda ↗</a>}
         <button onClick={() => router.push("/admin/temas")} className="cursor-pointer rounded-lg px-4 py-2.5 text-sm text-brand-muted hover:bg-black/5">Volver</button>
         {saved && <span className="rounded-lg bg-green-50 px-3 py-2 text-sm font-semibold text-green-700">✓ Guardado correctamente</span>}
         {error && <span className="text-sm text-red-600">{error}</span>}
