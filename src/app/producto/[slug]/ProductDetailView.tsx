@@ -39,7 +39,10 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
     );
   }
 
-  const prices = product.variants.map((v) => v.price);
+  // Para el rango de precio, las variantes sin stock no cuentan (suelen quedar en $0 por no tener precio cargado);
+  // si ninguna tiene stock, mejor mostrar el rango de todas que no mostrar nada.
+  const withStock = product.variants.filter((v) => v.stock > 0);
+  const prices = (withStock.length > 0 ? withStock : product.variants).map((v) => v.price);
   const minPrice = isVariable ? Math.min(...prices) : product.price;
   const maxPrice = isVariable ? Math.max(...prices) : product.price;
   const price = variant ? variant.price : minPrice;

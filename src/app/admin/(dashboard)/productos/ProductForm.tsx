@@ -392,7 +392,7 @@ export function ProductForm({
 
           {form.variants.length > 0 && (
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[900px] text-left text-sm">
+              <table className="w-full min-w-[950px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-black/10 text-xs uppercase text-brand-muted">
                     <th className="py-2 pr-2">Variante</th>
@@ -411,7 +411,7 @@ export function ProductForm({
                     <tr key={v.id ?? v.termIds.join("-")} className="border-b border-black/5">
                       <td className="py-2 pr-2 font-medium text-brand-ink">{v.termIds.map((t) => termName.get(t) ?? "?").join(" / ")}</td>
                       <td className="min-w-[8rem] px-2"><input className={field} value={v.sku} onChange={(e) => updateVariant(i, { sku: e.target.value })} /></td>
-                      <td className="w-36 px-2"><input type="number" min={0} step="0.01" className={field} value={v.price} onChange={(e) => updateVariant(i, { price: Number(e.target.value) })} /></td>
+                      <td className="min-w-[11rem] px-2"><input type="number" min={0} step="0.01" className={field} value={v.price} onChange={(e) => updateVariant(i, { price: Number(e.target.value) })} /></td>
                       <td className="w-28 px-2"><input type="number" min={0} step="0.01" className={field} value={v.compareAtPrice ?? ""} onChange={(e) => updateVariant(i, { compareAtPrice: num(e.target.value) })} /></td>
                       <td className="w-28 px-2"><input type="number" min={0} step="0.01" className={field} value={v.promoPrice ?? ""} onChange={(e) => updateVariant(i, { promoPrice: num(e.target.value) })} /></td>
                       <td className="min-w-[17.5rem] px-2"><StockModeControl compact manageStock={v.manageStock} stock={v.stock} onChange={(f) => updateVariant(i, f)} /></td>
