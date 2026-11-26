@@ -40,7 +40,9 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
   }
 
   const prices = product.variants.map((v) => v.price);
-  const price = variant ? variant.price : isVariable ? Math.min(...prices) : product.price;
+  const minPrice = isVariable ? Math.min(...prices) : product.price;
+  const maxPrice = isVariable ? Math.max(...prices) : product.price;
+  const price = variant ? variant.price : minPrice;
   const compareAtPrice = variant ? variant.compareAtPrice : isVariable ? null : product.compareAtPrice;
   const stock = variant ? variant.stock : isVariable ? null : product.stock;
   const hasDiscount = compareAtPrice !== null && compareAtPrice > price;
@@ -157,8 +159,7 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
 
           <div className="mt-4 flex items-baseline gap-3">
             <p className="text-2xl font-bold text-brand-pink-dark">
-              {needsSelection && <span className="mr-1 text-xs font-medium uppercase text-brand-muted">Desde</span>}
-              {formatMoney(price)}
+              {needsSelection && minPrice !== maxPrice ? `Entre ${formatMoney(minPrice)} y ${formatMoney(maxPrice)}` : formatMoney(price)}
             </p>
             {hasDiscount && <p className="text-sm text-brand-muted line-through">{formatMoney(compareAtPrice!)}</p>}
           </div>
