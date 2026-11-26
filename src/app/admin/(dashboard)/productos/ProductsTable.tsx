@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useMoney } from "@/lib/currency";
 import { bulkProductAction, duplicateProduct, quickUpdateProduct, type BulkAction } from "./actions";
 import { useConfirm } from "@/lib/useConfirm";
@@ -124,6 +124,9 @@ function StockCell({ product }: { product: TableProduct }) {
 export function ProductsTable({ products, sortHref, sort, dir, categories }: { products: TableProduct[]; sortHref: SortHref; sort: string; dir: string; categories: { id: string; name: string }[] }) {
   const router = useRouter();
   const { formatMoney } = useMoney();
+  // Página y filtros de donde se entra a editar, para volver ahí al guardar/cancelar (ver ProductForm.tsx) en vez de al principio de la lista
+  const qs = useSearchParams().toString();
+  const editHref = (id: string) => `/admin/productos/${id}${qs ? `?from=${encodeURIComponent(`/admin/productos?${qs}`)}` : ""}`;
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [pending, start] = useTransition();
   const [confirm, dialog] = useConfirm();
@@ -215,10 +218,10 @@ export function ProductsTable({ products, sortHref, sort, dir, categories }: { p
                         <div className="h-10 w-10 shrink-0 rounded-md bg-brand-soft" />
                       )}
                       <div className="min-w-0 flex-1">
-                        <Link href={`/admin/productos/${p.id}`} className="font-medium text-brand-ink hover:text-brand-pink-dark hover:underline">{p.name}</Link>
+                        <Link href={editHref(p.id)} className="font-medium text-brand-ink hover:text-brand-pink-dark hover:underline">{p.name}</Link>
                         <span className="block text-xs text-brand-muted">{p.sku ?? "sin SKU"}{p.type === "variable" ? " · variable" : ""}{p.featured ? " · ★ destacado" : ""}</span>
                       </div>
-                      <Link href={`/admin/productos/${p.id}`} className="shrink-0 rounded-lg border border-black/10 px-3 py-1.5 text-xs font-semibold text-brand-ink hover:border-brand-pink hover:text-brand-pink-dark">
+                      <Link href={editHref(p.id)} className="shrink-0 rounded-lg border border-black/10 px-3 py-1.5 text-xs font-semibold text-brand-ink hover:border-brand-pink hover:text-brand-pink-dark">
                         Editar
                       </Link>
                     </div>

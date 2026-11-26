@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { StockModeControl } from "./StockModeControl";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { saveProduct, deleteProduct, type ProductInput } from "./actions";
 import { TagsInput, RelatedPicker } from "./CatalogPickers";
@@ -97,6 +97,9 @@ export function ProductForm({
   relatedNames: Record<string, string>;
 }) {
   const router = useRouter();
+  // Vuelve a la página y los filtros de donde vino (ver `from` en ProductsTable.tsx), no siempre al principio de la lista
+  const from = useSearchParams().get("from");
+  const backHref = from?.startsWith("/admin/productos") ? from : "/admin/productos";
   const [pending, startTransition] = useTransition();
   const [confirm, dialog] = useConfirm();
   const [form, setForm] = useState<ProductInput>(initial);
@@ -259,7 +262,7 @@ export function ProductForm({
     startTransition(async () => {
       const result = await saveProduct(form);
       if (!result.ok) return setError(result.error);
-      router.push("/admin/productos");
+      router.push(backHref);
       router.refresh();
     });
   }
@@ -268,7 +271,7 @@ export function ProductForm({
     if (!form.id || !(await confirm({ title: "¿Eliminar este producto?", message: "Los pedidos ya hechos conservan su detalle.", danger: true }))) return;
     startTransition(async () => {
       await deleteProduct(form.id!);
-      router.push("/admin/productos");
+      router.push(backHref);
       router.refresh();
     });
   }
@@ -408,7 +411,7 @@ export function ProductForm({
                     <tr key={v.id ?? v.termIds.join("-")} className="border-b border-black/5">
                       <td className="py-2 pr-2 font-medium text-brand-ink">{v.termIds.map((t) => termName.get(t) ?? "?").join(" / ")}</td>
                       <td className="min-w-[8rem] px-2"><input className={field} value={v.sku} onChange={(e) => updateVariant(i, { sku: e.target.value })} /></td>
-                      <td className="w-28 px-2"><input type="number" min={0} step="0.01" className={field} value={v.price} onChange={(e) => updateVariant(i, { price: Number(e.target.value) })} /></td>
+                      <td className="w-36 px-2"><input type="number" min={0} step="0.01" className={field} value={v.price} onChange={(e) => updateVariant(i, { price: Number(e.target.value) })} /></td>
                       <td className="w-28 px-2"><input type="number" min={0} step="0.01" className={field} value={v.compareAtPrice ?? ""} onChange={(e) => updateVariant(i, { compareAtPrice: num(e.target.value) })} /></td>
                       <td className="w-28 px-2"><input type="number" min={0} step="0.01" className={field} value={v.promoPrice ?? ""} onChange={(e) => updateVariant(i, { promoPrice: num(e.target.value) })} /></td>
                       <td className="min-w-[17.5rem] px-2"><StockModeControl compact manageStock={v.manageStock} stock={v.stock} onChange={(f) => updateVariant(i, f)} /></td>
@@ -604,7 +607,7 @@ export function ProductForm({
         <button type="button" onClick={submit} disabled={pending || uploading} className="cursor-pointer rounded-lg bg-brand-pink px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-pink-dark disabled:opacity-60">
           {pending ? "Guardando…" : "Guardar producto"}
         </button>
-        <button type="button" onClick={() => router.push("/admin/productos")} className="cursor-pointer rounded-lg px-4 py-2.5 text-sm font-medium text-brand-muted hover:bg-black/5">
+        <button type="button" onClick={() => router.push(backHref)} className="cursor-pointer rounded-lg px-4 py-2.5 text-sm font-medium text-brand-muted hover:bg-black/5">
           Cancelar
         </button>
         {form.id && (
